@@ -10,6 +10,15 @@ WRITE_SCOPES = ["https://www.googleapis.com/auth/youtube.force-ssl"]
 WRITE_TOKEN_FILE = "token-write.pickle"
 
 
+def save_token(path, creds):
+    """Save a token that only the current user can read, since it opens the channel."""
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "wb") as token:
+        # The mode above only applies to new files
+        os.chmod(path, 0o600)
+        pickle.dump(creds, token)
+
+
 class YouTubeAuth:
     """Handles YouTube API authentication and service creation."""
     
@@ -38,8 +47,7 @@ class YouTubeAuth:
                 creds = flow.run_local_server(port=0)
             
             # Save credentials for future use
-            with open(self.token_file, "wb") as token:
-                pickle.dump(creds, token)
+            save_token(self.token_file, creds)
         
         return build("youtube", "v3", credentials=creds)
     

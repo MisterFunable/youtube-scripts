@@ -248,16 +248,16 @@
         
         <div class="control-panel">
             <h2>Processing Controls</h2>
-            <div id="alert-container"></div>
+            <div id="alert-container" role="status"></div>
             
             <div class="form-group">
                 <label for="limit">Limit (optional):</label>
-                <input type="number" id="limit" placeholder="Leave empty to process all videos">
+                <input type="number" min="1" id="limit" placeholder="Leave empty to process all videos">
             </div>
             
             <div class="form-group">
                 <label for="resume-from">Resume from video number:</label>
-                <input type="number" id="resume-from" placeholder="e.g., 349 to start from 349th video">
+                <input type="number" min="1" id="resume-from" placeholder="e.g., 349 to start from 349th video">
             </div>
             
             <div class="button-group">
@@ -273,7 +273,7 @@
         
         <div class="log-panel">
             <h2>Processing Log</h2>
-            <div class="log-container" id="log-container">
+            <div class="log-container" id="log-container" role="log" tabindex="0" aria-label="Processing log">
                 <div class="log-entry">
                     <span class="log-timestamp">{{ datetime.now().strftime('%H:%M:%S') }}</span>
                     <span>System ready. Waiting for commands...</span>
@@ -289,14 +289,16 @@
             const indicator = document.getElementById('status-indicator');
             const startBtn = document.getElementById('start-btn');
             const stopBtn = document.getElementById('stop-btn');
+            const dryRunBtn = document.getElementById('dry-run-btn');
+            const resumeBtn = document.getElementById('resume-btn');
             
             if (isProcessing) {
                 indicator.className = 'status-indicator status-processing';
-                startBtn.disabled = true;
+                startBtn.disabled = dryRunBtn.disabled = resumeBtn.disabled = true;
                 stopBtn.disabled = false;
             } else {
                 indicator.className = 'status-indicator status-idle';
-                startBtn.disabled = false;
+                startBtn.disabled = dryRunBtn.disabled = resumeBtn.disabled = false;
                 stopBtn.disabled = true;
             }
         }
@@ -348,6 +350,7 @@
                 
                 if (result.success) {
                     isProcessing = true;
+                    shownLines = 0;
                     updateStatus();
                     addLogEntry('Processing started...');
                     startStatusPolling();
@@ -376,6 +379,7 @@
                 
                 if (result.success) {
                     isProcessing = true;
+                    shownLines = 0;
                     updateStatus();
                     addLogEntry('Dry run started...');
                     startStatusPolling();
@@ -396,9 +400,7 @@
                 showAlert(result.message, result.success ? 'success' : 'error');
                 
                 if (result.success) {
-                    isProcessing = false;
-                    updateStatus();
-                    addLogEntry('Processing stopped.');
+                    addLogEntry('Stopping...');
                 }
             } catch (error) {
                 showAlert('Error stopping processing: ' + error.message, 'error');
@@ -416,7 +418,7 @@
                 const response = await fetch('/api/resume', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({start_index: parseInt(startIndex) - 1})
+                    body: JSON.stringify({video_number: parseInt(startIndex)})
                 });
                 
                 const result = await response.json();
@@ -444,39 +446,65 @@
             }
         }
         
-        function startStatusPolling() {
-            const pollInterval = setInterval(async () => {
+        // Log lines already on the page. The server sends the latest ones and the total.
+        let shownLines = 0;
+        let polling = false;
+
+        function showStatus(status) {
+            const firstSent = status.log_total - status.log.length;
+            if (shownLines < firstSent) {
+                addLogEntry(`(${firstSent - shownLines} earlier lines not shown)`);
+                shownLines = firstSent;
+            }
+            status.log.slice(shownLines - firstSent).forEach(entry => addLogEntry(entry.message));
+            shownLines = status.log_total;
+        }
+
+        async function startStatusPolling() {
+            if (polling) return;
+            polling = true;
+            while (isProcessing) {
+                await new Promise(resolve => setTimeout(resolve, 2000));
                 try {
-                    const response = await fetch('/api/status');
-                    const status = await response.json();
-                    
-                    if (!status.is_processing && isProcessing) {
+                    const status = await (await fetch('/api/status')).json();
+                    showStatus(status);
+                    if (!status.is_processing) {
                         isProcessing = false;
                         updateStatus();
-                        addLogEntry('Processing completed.');
-                        clearInterval(pollInterval);
-                    }
-                    
-                    // Update log with new entries
-                    if (status.log && status.log.length > 0) {
-                        const container = document.getElementById('log-container');
-                        const currentEntries = container.children.length;
-                        
-                        status.log.forEach((entry, index) => {
-                            if (index >= currentEntries - 1) {
-                                addLogEntry(entry.message);
-                            }
-                        });
+                        updateStats();
+                        if (status.stopped) {
+                            addLogEntry('Processing stopped.');
+                        } else if (status.exit_code) {
+                            addLogEntry('Processing failed. The lines above say why.');
+                            showAlert('Processing failed. See the log.', 'error');
+                        } else {
+                            addLogEntry('Processing completed.');
+                        }
                     }
                 } catch (error) {
                     console.error('Error polling status:', error);
                 }
-            }, 2000);
+            }
+            polling = false;
         }
-        
+
+        // A run keeps going when the page is closed, so pick it up again
+        async function resumeView() {
+            try {
+                const status = await (await fetch('/api/status')).json();
+                showStatus(status);
+                isProcessing = status.is_processing;
+                updateStatus();
+                if (isProcessing) startStatusPolling();
+            } catch (error) {
+                console.error('Error reading status:', error);
+            }
+        }
+
         // Initial setup
         updateStatus();
         updateStats();
+        resumeView();
         
         // Update stats every 30 seconds
         setInterval(updateStats, 30000);

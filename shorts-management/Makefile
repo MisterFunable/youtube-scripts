@@ -15,7 +15,7 @@ ui: build
 	docker run -d --name $(CONTAINER_NAME) \
 		-p 127.0.0.1:5000:5000 \
 		-v $(CURDIR)/..:/app \
-		-e OPENAI_API_KEY=$$(cat .env | grep OPENAI_API_KEY | cut -d'=' -f2) \
+		--env-file .env \
 		$(IMAGE_NAME)
 
 # Stop the web UI
@@ -54,7 +54,8 @@ resume-from:
 		echo "Example: make resume-from N=348"; \
 		exit 1; \
 	fi
-	python3 -c "import json; d=json.load(open('videos_today.json')); json.dump(d[$(N):], open('videos_today.json','w'), indent=2, ensure_ascii=False)"
+	cp videos_today.json videos_today.json.backup
+	python3 -c "import json,sys; d=json.load(open('videos_today.json.backup')); json.dump(d[int(sys.argv[1]):], open('videos_today.json','w'), indent=2, ensure_ascii=False)" "$(N)"
 
 # Help
 help:
