@@ -4,13 +4,19 @@ from google.auth.transport.requests import Request
 from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 
+READONLY_SCOPES = ["https://www.googleapis.com/auth/youtube.readonly"]
+WRITE_SCOPES = ["https://www.googleapis.com/auth/youtube.force-ssl"]
+# A token only covers the scopes it was granted, so writing has its own file.
+WRITE_TOKEN_FILE = "token-write.pickle"
+
+
 class YouTubeAuth:
     """Handles YouTube API authentication and service creation."""
     
-    def __init__(self, client_secret_file="client_secret.json", token_file="token.pickle"):
+    def __init__(self, client_secret_file="client_secret.json", token_file="token.pickle", scopes=None):
         self.client_secret_file = client_secret_file
         self.token_file = token_file
-        self.scopes = ["https://www.googleapis.com/auth/youtube.readonly"]
+        self.scopes = scopes or READONLY_SCOPES
     
     def get_authenticated_service(self):
         """Get authenticated YouTube service."""

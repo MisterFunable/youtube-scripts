@@ -6,13 +6,12 @@ YouTube Shorts Finder - Find and export Shorts from your channel
 import argparse
 import sys
 import os
-from datetime import datetime, timezone
 
 # Add parent directory to path to import shared modules
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from youtube_auth import YouTubeAuth
-from shorts.shorts_service import ShortsService
+from shared.youtube_auth import YouTubeAuth
+from shorts_service import ShortsService
 
 def main():
     parser = argparse.ArgumentParser(description="Find YouTube Shorts from your channel")

@@ -7,7 +7,7 @@ from googleapiclient.discovery import build
 
 # --- Setup ---
 SCOPES = ["https://www.googleapis.com/auth/youtube.force-ssl"]
-CLIENT_SECRETS_FILE = "client_secrets.json"
+CLIENT_SECRETS_FILE = "client_secret.json"
 TOKEN_FILE = "token.json"
 
 def get_authenticated_service():

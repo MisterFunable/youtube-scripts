@@ -6,7 +6,6 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 from shared.youtube_auth import YouTubeAuth
-from shared.youtube_service import YouTubeService
 
 OUTPUT_FILE = "youtube_videos_backup.json"
 
@@ -47,7 +46,7 @@ def get_video_details(youtube, video_ids):
     return all_details
 
 def main():
-    youtube = get_authenticated_service()
+    youtube = YouTubeAuth().get_authenticated_service()
     channel_id = get_channel_id(youtube)
     print(f"Channel ID: {channel_id}")
 

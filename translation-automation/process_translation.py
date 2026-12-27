@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 import openai
 import isodate
 
-from shared.youtube_auth import YouTubeAuth
+from shared.youtube_auth import WRITE_SCOPES, WRITE_TOKEN_FILE, YouTubeAuth
 
 # Load environment variables
 load_dotenv()
@@ -53,21 +53,6 @@ def is_short_video(video):
         return False
     duration = isodate.parse_duration(duration_iso)
     return duration.total_seconds() <= 60
-
-def get_authenticated_service():
-    creds = None
-    if os.path.exists(TOKEN_PICKLE):
-        with open(TOKEN_PICKLE, "rb") as token:
-            creds = pickle.load(token)
-    if not creds or not creds.valid:
-        if creds and creds.expired and creds.refresh_token:
-            creds.refresh(Request())
-        else:
-            flow = InstalledAppFlow.from_client_secrets_file(CLIENT_SECRET_FILE, SCOPES)
-            creds = flow.run_local_server(port=0)
-        with open(TOKEN_PICKLE, "wb") as token:
-            pickle.dump(creds, token)
-    return build("youtube", "v3", credentials=creds)
 
 def safe_api_call(func, *args, **kwargs):
     try:
@@ -269,7 +254,7 @@ def append_to_processed(video):
 # ------------------ Main Logic ------------------ #
 
 def main(limit=None, only_shorts=True):
-    youtube = get_authenticated_service()
+    youtube = YouTubeAuth(token_file=WRITE_TOKEN_FILE, scopes=WRITE_SCOPES).get_authenticated_service()
 
     queue = load_video_queue()
     if not queue:

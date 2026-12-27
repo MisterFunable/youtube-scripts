@@ -4,7 +4,7 @@ Handles custom translations and fallback to external services
 """
 
 import re
-from typing import Dict, Optional
+from typing import Dict
 
 class TranslationService:
     """Handles text translation using custom dictionaries and fallback services."""

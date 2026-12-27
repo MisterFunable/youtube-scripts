@@ -8,11 +8,9 @@ import os
 import json
 import subprocess
 import threading
-import time
 import sys
 from datetime import datetime
-from flask import Flask, render_template, request, jsonify, redirect, url_for
-import psutil
+from flask import Flask, render_template, request, jsonify
 
 # Add parent directory to Python path for imports
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -39,7 +37,7 @@ class ProcessingManager:
         if self.is_processing:
             return False, "Already processing"
         
-        cmd = ["python3", SHORTS_UPDATER, "--input", VIDEOS_FILE]
+        cmd = [sys.executable, SHORTS_UPDATER, "--input", VIDEOS_FILE]
         if limit:
             cmd.extend(["--limit", str(limit)])
         if dry_run:
@@ -211,4 +209,6 @@ def get_stats():
     return jsonify(get_video_stats())
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    # The page has no sign-in and debug mode can run any code, so it stays
+    # on this machine and debug is off.
+    app.run(host=os.getenv("WEB_UI_HOST", "127.0.0.1"), port=5000)

@@ -1,8 +1,6 @@
-# Usage: make resume-from N=348
-resume-from:
-	python3 -c "import json; d=json.load(open('videos_today.json')); json.dump(d[348:], open('videos_today.json','w'), indent=2, ensure_ascii=False)"
-
 # YouTube Shorts Processing Makefile (Docker Run version)
+
+.PHONY: build ui stop-ui restart-ui logs clean start dev resume-from help
 
 # Docker image name
 IMAGE_NAME = youtube-shorts-processor
@@ -10,13 +8,13 @@ CONTAINER_NAME = youtube-shorts-ui
 
 # Build Docker image
 build:
-	docker build -t $(IMAGE_NAME) .
+	docker build -t $(IMAGE_NAME) -f Dockerfile ..
 
 # Run the web UI with Docker
 ui: build
 	docker run -d --name $(CONTAINER_NAME) \
-		-p 5000:5000 \
-		-v $(PWD):/app \
+		-p 127.0.0.1:5000:5000 \
+		-v $(CURDIR)/..:/app \
 		-e OPENAI_API_KEY=$$(cat .env | grep OPENAI_API_KEY | cut -d'=' -f2) \
 		$(IMAGE_NAME)
 

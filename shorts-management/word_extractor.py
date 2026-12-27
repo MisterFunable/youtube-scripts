@@ -9,13 +9,13 @@ import re
 import sys
 import os
 from collections import Counter
-from typing import List, Dict, Set
+from typing import Dict, List, Optional, Set
 
 # Add parent directory to path to import shared modules
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from youtube_auth import YouTubeAuth
-from youtube_service import YouTubeService
+from shared.youtube_auth import YouTubeAuth
+from shared.youtube_service import YouTubeService
 
 class WordExtractor:
     """Extracts and analyzes frequent words and phrases from video content."""

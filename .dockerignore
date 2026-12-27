@@ -1,0 +1,6 @@
+.git
+**/.env
+**/client_secret*.json
+**/token.json
+**/*.pickle
+**/__pycache__

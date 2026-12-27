@@ -131,7 +131,8 @@ Different operations require different permission scopes:
 - **Read/Write**: `https://www.googleapis.com/auth/youtube.force-ssl`
   - Update video metadata, change visibility, modify descriptions
 
-To change scopes, delete `token.pickle` and re-authenticate.
+`YouTubeAuth` asks for read-only access unless you pass `scopes=WRITE_SCOPES`. The scripts that
+change videos do, and keep that sign-in in `token-write.pickle`, so the first run asks once more.
 
 ## Error Handling
 

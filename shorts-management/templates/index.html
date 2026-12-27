@@ -319,7 +319,11 @@
             entry.className = 'log-entry';
             
             const timestamp = new Date().toLocaleTimeString();
-            entry.innerHTML = `<span class="log-timestamp">${timestamp}</span> <span>${message}</span>`;
+            const time = document.createElement('span');
+            time.className = 'log-timestamp';
+            time.textContent = timestamp;
+            // Log lines contain video titles, so they are added as text, not HTML
+            entry.append(time, ' ', message);
             
             container.appendChild(entry);
             container.scrollTop = container.scrollHeight;

@@ -16,9 +16,9 @@ import openai
 # Add parent directory to path to import shared modules
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from youtube_auth import YouTubeAuth
-from shorts.shorts_service import ShortsService
-from shorts.translation_service import TranslationService
+from shared.youtube_auth import WRITE_SCOPES, WRITE_TOKEN_FILE, YouTubeAuth
+from shorts_service import ShortsService
+from translation_service import TranslationService
 
 # File management constants
 VIDEO_QUEUE = "video_queue.json"
@@ -299,7 +299,7 @@ def clean_translation_text(text):
     if not text:
         return text
     text = text.strip().strip('"').strip("'")
-    text = re.sub(r"^['\"""]+|['\"""]+$", '', text)
+    text = re.sub(r"^['\"“”]+|['\"“”]+$", '', text)
     return text
 
 def translate_full_sentence(text, target_lang, retries=3):
@@ -623,7 +623,8 @@ def main():
         # Initialize authentication
         auth = YouTubeAuth(
             client_secret_file="client_secret.json",
-            token_file="token.pickle"
+            token_file=WRITE_TOKEN_FILE,
+            scopes=WRITE_SCOPES
         )
         
         if args.test:

@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 from googleapiclient.errors import HttpError
-from shared.youtube_auth import YouTubeAuth
+from shared.youtube_auth import WRITE_SCOPES, WRITE_TOKEN_FILE, YouTubeAuth
 
 OUTPUT_JSON = "video_backup_and_changes.json"
 
@@ -100,7 +100,7 @@ def update_video_settings(youtube, video):
         }
 
 def main(limit=None):
-    youtube = get_authenticated_service()
+    youtube = YouTubeAuth(token_file=WRITE_TOKEN_FILE, scopes=WRITE_SCOPES).get_authenticated_service()
 
     max_videos = limit if limit else 1000
     print(f"Fetching last {max_videos} uploaded videos...")

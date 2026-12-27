@@ -2,9 +2,8 @@ import os
 import json
 import datetime
 from datetime import timezone, timedelta
-from typing import List, Dict, Optional, Tuple
+from typing import List, Dict, Optional
 import isodate
-from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 import re
 

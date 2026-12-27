@@ -1,4 +1,4 @@
-FROM python:3.9-slim
+FROM python:3.12-slim
 
 WORKDIR /app
 
@@ -8,20 +8,20 @@ RUN apt-get update && apt-get install -y \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
+# Built from the repository root, because the scripts import shared/
 # Copy requirements and install Python dependencies
-COPY web_requirements.txt requirements.txt
+COPY shorts-management/web_requirements.txt requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy all application files (just the shorts folder)
-COPY . .
-
-# Create templates directory and copy template
-RUN mkdir -p templates
-COPY templates/index.html templates/
+COPY shared/ /app/shared/
+COPY shorts-management/ /app/shorts-management/
+WORKDIR /app/shorts-management
 
 # Set environment variables
 ENV FLASK_ENV=production
 ENV PYTHONPATH=/app
+# The published port decides who can reach the page
+ENV WEB_UI_HOST=0.0.0.0
 
 # Expose port
 EXPOSE 5000

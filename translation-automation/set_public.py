@@ -6,12 +6,12 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 from googleapiclient.errors import HttpError
-from shared.youtube_auth import YouTubeAuth
+from shared.youtube_auth import WRITE_SCOPES, WRITE_TOKEN_FILE, YouTubeAuth
 
 VIDEO_QUEUE = "video_queue.json"
 
 def set_videos_public():
-    youtube = get_authenticated_service()
+    youtube = YouTubeAuth(token_file=WRITE_TOKEN_FILE, scopes=WRITE_SCOPES).get_authenticated_service()
     
     # Load video queue
     with open(VIDEO_QUEUE, "r", encoding="utf-8") as f:
